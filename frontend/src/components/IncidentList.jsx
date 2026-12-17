@@ -71,7 +71,9 @@ export default function IncidentList() {
 
               <div className="incident-info">
                 <div className="incident-title">
-                  <strong>{incident.incident_type.replace("_", " ")}</strong>
+                  <strong>
+                    {incident.incident_type.replaceAll("_", " ")}
+                  </strong>
 
                   <span className={`severity ${incident.severity}`}>
                     {incident.severity}
