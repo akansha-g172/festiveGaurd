@@ -2,12 +2,17 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.events import router as event_router
+from app.services.event_service import initialize_database
 
 app = FastAPI(
     title="FestiveGuard API",
     description="Application reliability monitoring for festive-season traffic.",
     version="0.1.0",
 )
+
+@app.on_event("startup")
+def startup():
+    initialize_database()
 
 app.add_middleware(
     CORSMiddleware,
@@ -16,5 +21,18 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+@app.get("/")
+def root():
+    return {
+        "message": "Welcome to FestiveGuard API",
+        "status": "running",
+        "version": "0.1.0"
+    }
+
+
+@app.get("/health")
+def health():
+    return {"status": "healthy"}
 
 app.include_router(event_router, prefix="/api/v1")
