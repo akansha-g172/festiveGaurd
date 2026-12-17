@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.events import router as event_router
 from app.services.event_service import initialize_database
 from app.api.dashboard import router as dashboard_router
+from app.api.incidents import router as incidents_router
 
 app = FastAPI(
     title="FestiveGuard API",
@@ -39,3 +40,4 @@ def health():
 
 app.include_router(event_router, prefix="/api/v1")
 app.include_router(dashboard_router, prefix="/api/v1")
+app.include_router(incidents_router, prefix="/api/v1")

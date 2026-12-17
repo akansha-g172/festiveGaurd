@@ -1,5 +1,8 @@
 import sqlite3
 import json
+import uuid
+
+from datetime import datetime, timezone
 
 from pathlib import Path
 from app.models.event import MonitoringEvent
@@ -26,11 +29,98 @@ def initialize_database():
                 error_type TEXT
             )
         """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS incidents (
+                incident_id TEXT PRIMARY KEY,
+                project_id TEXT NOT NULL,
+                endpoint TEXT NOT NULL,
+                incident_type TEXT NOT NULL,
+                severity TEXT NOT NULL,
+                description TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'active',
+                occurrence_count INTEGER DEFAULT 1,
+                first_seen TEXT NOT NULL,
+                last_seen TEXT NOT NULL,
+                resolved_at TEXT
+            )
+        """)
 
+def detect_and_update_incident(conn, event):
+    incident_type = None
+    severity = None
+    description = None
+
+    if event.status_code >= 500:
+        incident_type = "SERVER_ERROR"
+        severity = "critical"
+        description = (
+            f"Server error detected on {event.endpoint}. "
+            f"HTTP status: {event.status_code}"
+        )
+
+    elif event.latency_ms > 1000:
+        incident_type = "SLOW_RESPONSE"
+        severity = "warning"
+        description = (
+            f"Slow response detected on {event.endpoint}. "
+            f"Latency: {event.latency_ms} ms"
+        )
+
+    if not incident_type:
+        return
+
+    now = datetime.now(timezone.utc).isoformat()
+
+    existing = conn.execute("""
+        SELECT incident_id
+        FROM incidents
+        WHERE project_id = ?
+          AND endpoint = ?
+          AND incident_type = ?
+          AND status = 'active'
+    """, (
+        event.project_id,
+        event.endpoint,
+        incident_type
+    )).fetchone()
+
+    if existing:
+        conn.execute("""
+            UPDATE incidents
+            SET occurrence_count = occurrence_count + 1,
+                last_seen = ?
+            WHERE incident_id = ?
+        """, (now, existing[0]))
+
+    else:
+        conn.execute("""
+            INSERT INTO incidents (
+                incident_id,
+                project_id,
+                endpoint,
+                incident_type,
+                severity,
+                description,
+                status,
+                occurrence_count,
+                first_seen,
+                last_seen
+            )
+            VALUES (?, ?, ?, ?, ?, ?, 'active', 1, ?, ?)
+        """, (
+            str(uuid.uuid4()),
+            event.project_id,
+            event.endpoint,
+            incident_type,
+            severity,
+            description,
+            now,
+            now
+        ))
 
 def store_event(event: MonitoringEvent):
     with get_connection() as conn:
-        conn.execute("""
+        cursor = conn.execute("""
             INSERT OR IGNORE INTO monitoring_events
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         """, (
@@ -43,6 +133,10 @@ def store_event(event: MonitoringEvent):
             event.timestamp.isoformat(),
             event.error_type
         ))
+
+        # Only detect incidents for newly inserted events.
+        if cursor.rowcount > 0:
+            detect_and_update_incident(conn, event)
 
     return event
 

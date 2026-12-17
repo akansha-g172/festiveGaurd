@@ -12,6 +12,7 @@ import Sidebar from "../components/Sidebar";
 import MetricCard from "../components/MetricCard";
 import ActivityChart from "../components/ActivityChart";
 import RecentEvents from "../components/RecentEvents";
+import IncidentList from "../components/IncidentList";
 
 import {
   getDashboardSummary,
@@ -122,6 +123,7 @@ export default function Dashboard() {
             <ActivityChart events={events} />
 
             <RecentEvents events={events} />
+            <IncidentList />
           </>
         )}
       </main>

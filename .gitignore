@@ -6,3 +6,4 @@ backend/.env
 dist/
 .DS_Store
 .aws/
+*.db

@@ -406,3 +406,109 @@ td {
     gap: 15px;
   }
 }
+
+.incidents-panel {
+  margin-top: 22px;
+}
+
+.incident-item {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 17px 5px;
+  border-top: 1px solid #252d40;
+}
+
+.incident-icon {
+  padding: 12px;
+  background: #292335;
+  border-radius: 10px;
+}
+
+.incident-info {
+  flex: 1;
+}
+
+.incident-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 7px;
+  font-size: 12px;
+}
+
+.incident-info p {
+  color: #a5aec0;
+  font-size: 12px;
+  margin-bottom: 7px;
+}
+
+.incident-info small {
+  color: #778198;
+  font-size: 10px;
+}
+
+.severity,
+.incident-status {
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+.severity.critical {
+  background: #3b202c;
+  color: #fb7185;
+}
+
+.severity.warning {
+  background: #3b3020;
+  color: #fbbf24;
+}
+
+.incident-status.active {
+  color: #fb7185;
+}
+
+.incident-status.resolved {
+  color: #4ade80;
+}
+
+.resolve-button,
+.refresh-button {
+  border: 1px solid #39435c;
+  background: #202840;
+  color: #c7d2fe;
+  padding: 9px 13px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.resolve-button:hover,
+.refresh-button:hover {
+  background: #303b5c;
+}
+
+.refresh-button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.empty-incidents {
+  text-align: center;
+  padding: 35px;
+  color: #4ade80;
+}
+
+.empty-incidents h4 {
+  color: #edf0f7;
+  margin: 12px 0 7px;
+}
+
+.empty-incidents p {
+  color: #858da1;
+  font-size: 12px;
+}

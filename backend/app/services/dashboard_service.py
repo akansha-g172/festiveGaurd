@@ -23,16 +23,11 @@ def get_dashboard_summary():
 
         error_rate = (failed / total * 100) if total else 0
 
-        cutoff = (
-            datetime.now(timezone.utc) - timedelta(hours=1)
-        ).isoformat()
-
         incidents = conn.execute("""
-            SELECT COUNT(DISTINCT endpoint)
-            FROM monitoring_events
-            WHERE timestamp >= ?
-              AND (status_code >= 500 OR latency_ms > 1000)
-        """, (cutoff,)).fetchone()[0]
+            SELECT COUNT(*)
+            FROM incidents
+            WHERE status = 'active'
+        """).fetchone()[0]
 
     return {
         "total_requests": total,
