@@ -1,0 +1,126 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: FestiveGuard cloud monitoring infrastructure
+
+Parameters:
+  IngestionApiKey:
+    Type: String
+    NoEcho: true
+    MinLength: 32
+    Description: Secret key required to submit monitoring events
+
+Resources:
+
+  # API Gateway
+  FestiveGuardApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: prod
+      CorsConfiguration:
+        AllowOrigins:
+          - '*'
+        AllowHeaders:
+          - content-type
+          - x-api-key
+        AllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+
+  # Lambda processor
+  EventProcessorFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: festiveguard-event-processor
+      Runtime: python3.12
+      Handler: app.handler
+      CodeUri: src/
+      Timeout: 15
+      MemorySize: 256
+
+      Environment:
+        Variables:
+          EVENTS_TABLE: !Ref MonitoringEventsTable
+          INCIDENTS_TABLE: !Ref IncidentsTable
+          INGESTION_API_KEY: !Ref IngestionApiKey
+
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref MonitoringEventsTable
+
+        - DynamoDBCrudPolicy:
+            TableName: !Ref IncidentsTable
+
+      Events:
+        IngestEvent:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FestiveGuardApi
+            Path: /events
+            Method: POST
+
+        HealthCheck:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FestiveGuardApi
+            Path: /health
+            Method: GET
+
+        GetIncidents:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FestiveGuardApi
+            Path: /incidents
+            Method: GET
+
+        ResolveIncident:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FestiveGuardApi
+            Path: /incidents/resolve
+            Method: POST
+
+  # Monitoring events
+  MonitoringEventsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: festiveguard-monitoring-events
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: project_id
+          AttributeType: S
+        - AttributeName: event_key
+          AttributeType: S
+      KeySchema:
+        - AttributeName: project_id
+          KeyType: HASH
+        - AttributeName: event_key
+          KeyType: RANGE
+
+  # Incidents
+  IncidentsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: festiveguard-incidents
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: project_id
+          AttributeType: S
+        - AttributeName: incident_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: project_id
+          KeyType: HASH
+        - AttributeName: incident_id
+          KeyType: RANGE
+
+Outputs:
+  FestiveGuardApiUrl:
+    Description: FestiveGuard cloud API endpoint
+    Value: !Sub 'https://${FestiveGuardApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/'
+
+  MonitoringEventsTableName:
+    Value: !Ref MonitoringEventsTable
+
+  IncidentsTableName:
+    Value: !Ref IncidentsTable
