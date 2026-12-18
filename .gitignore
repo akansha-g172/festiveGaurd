@@ -8,3 +8,6 @@ dist/
 .aws/
 *.db
 .aws-sam
+.vscode
+IMPLEMENTATION_AUDIT.md
+__pycache__

@@ -1,13 +1,13 @@
 from fastapi import FastAPI
-from festiveguard import FestiveGuardMiddleware
+from festiveguard import FestiveGuard
 import time
 
 app = FastAPI()
 
-app.add_middleware(
-    FestiveGuardMiddleware,
+FestiveGuard(
+    app=app,
     project_id="festive-store",
-    api_key="local-dev-key"
+    api_key="local-dev-key",
 )
 
 
@@ -15,25 +15,16 @@ app.add_middleware(
 def home():
     return {"message": "Welcome to the Christmas Store!"}
 
+
 @app.get("/slow-checkout")
 def slow_checkout():
     time.sleep(1.5)
+    return {"message": "Checkout completed", "status": "success", "processing_time": "1.5 seconds"}
 
-    return {
-        "message": "Checkout completed",
-        "status": "success",
-        "processing_time": "1.5 seconds"
-    }
 
 @app.get("/products")
 def products():
-    return {
-        "products": [
-            {"name": "Christmas Lights", "price": 499},
-            {"name": "Winter Hoodie", "price": 999},
-            {"name": "Gift Box", "price": 699}
-        ]
-    }
+    return {"products": [{"name": "Christmas Lights", "price": 499}, {"name": "Winter Hoodie", "price": 999}, {"name": "Gift Box", "price": 699}]}
 
 
 @app.get("/checkout-failure")

@@ -5,6 +5,9 @@ from app.api.events import router as event_router
 from app.services.event_service import initialize_database
 from app.api.dashboard import router as dashboard_router
 from app.api.incidents import router as incidents_router
+from app.api.projects import router as projects_router
+from app.api.replay import router as replay_router
+from app.api.diagnostics import router as diagnostics_router
 
 app = FastAPI(
     title="FestiveGuard API",
@@ -41,3 +44,6 @@ def health():
 app.include_router(event_router, prefix="/api/v1")
 app.include_router(dashboard_router, prefix="/api/v1")
 app.include_router(incidents_router, prefix="/api/v1")
+app.include_router(projects_router, prefix="/api/v1")
+app.include_router(replay_router, prefix="/api/v1")
+app.include_router(diagnostics_router, prefix="/api/v1")

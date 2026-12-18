@@ -7,7 +7,12 @@ import {
   Snowflake,
 } from "lucide-react";
 
-export default function Sidebar() {
+export default function Sidebar({ activeView, onNavigate, healthy }) {
+  const nav = [
+    ["overview", LayoutDashboard, "Overview"],
+    ["events", Activity, "Events"],
+    ["incidents", AlertTriangle, "Incidents"],
+  ];
   return (
     <aside className="sidebar">
       <div className="brand">
@@ -23,33 +28,34 @@ export default function Sidebar() {
       <div className="nav-label">MONITORING</div>
 
       <nav>
-        <a className="nav-item active" href="#">
-          <LayoutDashboard size={19} />
-          Overview
-        </a>
-
-        <a className="nav-item" href="#">
-          <Activity size={19} />
-          Events
-        </a>
-
-        <a className="nav-item" href="#">
-          <AlertTriangle size={19} />
-          Incidents
-        </a>
+        {nav.map(([id, Icon, label]) => (
+          <button
+            key={id}
+            className={`nav-item ${activeView === id ? "active" : ""}`}
+            onClick={() => onNavigate(id)}
+          >
+            <Icon size={19} /> {label}
+          </button>
+        ))}
       </nav>
 
       <div className="sidebar-bottom">
-        <a className="nav-item" href="#">
-          <Settings size={19} />
-          Settings
-        </a>
+        <button
+          className={`nav-item ${activeView === "settings" ? "active" : ""}`}
+          onClick={() => onNavigate("settings")}
+        >
+          <Settings size={19} /> Settings
+        </button>
 
         <div className="system-status">
           <ShieldCheck size={19} />
           <div>
-            <strong>System Operational</strong>
-            <span>Monitoring active</span>
+            <strong>
+              {healthy ? "System Operational" : "Issues Detected"}
+            </strong>
+            <span>
+              Monitoring {healthy ? "active" : "degraded"}
+            </span>
           </div>
         </div>
       </div>
